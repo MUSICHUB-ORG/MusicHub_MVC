@@ -1,50 +1,106 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@{
+    // Captura o Controller e a Action atuais para deixar o link do menu verde (.ativo)
+    var currentController = ViewContext.RouteData.Values["Controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["Action"]?.ToString();
+}
+
+<!DOCTYPE html>
+<html lang="pt-br">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - MusicHub_MVC</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/MusicHub_MVC.styles.css" asp-append-version="true" />
+    <title>@ViewData["Title"] - Camaleão Music</title>
+
+    <!-- FontAwesome para os ícones (chevron, barras do menu mobile) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+    <!-- Seus CSS Globais (asp-append-version evita cache antigo no navegador) -->
+    <link rel="stylesheet" href="~/css/global.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/cabecalho.css" asp-append-version="true" />
+
+    <!-- Permite que páginas específicas carreguem seus próprios CSS extras -->
+    @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">MusicHub_MVC</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
+
+    <!-- HEADER LOGADO -->
+    <header class="cabecalho">
+        <!-- Lado Esquerdo -->
+        <div class="cabecalho-esquerda">
+            <a asp-controller="Home" asp-action="Index" class="logo">
+                <img id="logo-cabecalho" src="~/imgs/global/Logo_camaleaov2.svg" alt="Logo do site">
+            </a>
+
+            <span class="divisor"></span>
+
+            <nav class="navegacao">
+                <!-- Adiciona a classe 'ativo' dinamicamente conforme a página atual -->
+                <a asp-controller="Home" asp-action="Index" 
+                   class="@(currentController == "Home" ? "ativo" : "")">Home</a>
+
+                <a asp-controller="Playlists" asp-action="Index" 
+                   class="@(currentController == "Playlists" ? "ativo" : "")">Playlists</a>
+
+                <a asp-controller="Estatisticas" asp-action="Index" 
+                   class="@(currentController == "Estatisticas" ? "ativo" : "")">Estatísticas</a>
+            </nav>
+        </div>
+
+        <!-- Lado Direito -->
+        <div class="cabecalho-direita">
+            <!-- Formulário de Busca integrado ao MVC -->
+            <form asp-controller="Busca" asp-action="Index" method="get" class="busca" id="busca">
+                <input type="search" name="q" class="busca-input" id="busca-input" 
+                       placeholder="O que você quer ouvir?" aria-label="Buscar músicas">
+
+                <button type="button" class="botao-busca" id="botao-busca" aria-label="Abrir busca" aria-expanded="false">
+                    <img src="~/imgs/conta/PESQUISA.png" alt="Ícone de busca">
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
+            </form>
+
+            <span class="divisor"></span>
+
+            <div class="perfil-wrapper">
+                <button type="button" class="perfil" id="botao-perfil" aria-haspopup="true" aria-expanded="false">
+                    <!-- Se usar autenticação real no futuro, troque "Patrick" por @User.Identity?.Name -->
+                    <span class="nome-usuario">Patrick</span>
+                    <img src="~/imgs/global/login.png" alt="Foto de perfil" class="avatar">
+                </button>
+
+                <!-- POP-UP -->
+                <div class="menu-perfil" id="menu-perfil" hidden>
+                    <a asp-controller="Conta" asp-action="Perfil" class="item-menu item-claro">
+                        Meu perfil <i class="fa-solid fa-chevron-right"></i>
+                    </a>
+                    <a asp-controller="Conta" asp-action="Configuracoes" class="item-menu item-claro">
+                        Configurações <i class="fa-solid fa-chevron-right"></i>
+                    </a>
+                    
+                    <!-- Sair como POST (usando a classe button.item-menu que você já preparou no CSS!) -->
+                    <form asp-controller="Login" asp-action="Logout" method="post">
+                        <button type="submit" class="item-menu item-sair">
+                            Sair <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </form>
                 </div>
             </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
-
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - MusicHub_MVC - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
         </div>
-    </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+
+        <!-- RESPONSIVIDADE (MENU MOBILE) -->
+        <button type="button" class="botao-menu" id="menu">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+    </header>
+
+    <!-- ONDE O CONTEÚDO DE CADA PÁGINA SERÁ RENDERIZADO -->
+    <main role="main">
+        @RenderBody()
+    </main>
+
+    <!-- JS Global do Cabeçalho -->
+    <script src="~/js/cabecalho.js" asp-append-version="true"></script>
+
+    <!-- Permite que páginas específicas carreguem seus próprios JS extras -->
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
